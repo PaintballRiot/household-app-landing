@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Household App — grounded, cited answers from your own documents</title>
+<meta name="description" content="A RAG-powered assistant that answers questions from your own documents, cites its sources, and says 'I don't know' instead of guessing." />
+<style>
+  :root {
+    --bg: #0b0d10;
+    --bg-elevated: #14171c;
+    --text: #e8eaed;
+    --text-muted: #9aa1ab;
+    --accent: #6dd3a8;
+    --border: #23272e;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #fafaf9;
+      --bg-elevated: #ffffff;
+      --text: #16181c;
+      --text-muted: #5c636e;
+      --accent: #1f8a5c;
+      --border: #e4e6ea;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.55;
+  }
+
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 6rem 1.5rem 4rem;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    line-height: 1.15;
+    margin: 0 0 1.25rem;
+  }
+
+  .lede {
+    font-size: 1.125rem;
+    color: var(--text-muted);
+    margin: 0 0 1.5rem;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .badge {
+    font-size: 0.8rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-muted);
+  }
+
+  section {
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 0;
+  }
+
+  section h2 {
+    font-size: 1.25rem;
+    margin: 0 0 0.75rem;
+  }
+
+  section p {
+    color: var(--text-muted);
+    margin: 0 0 0.75rem;
+  }
+
+  .test-list {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .test-list li {
+    padding-left: 1.5rem;
+    position: relative;
+    color: var(--text-muted);
+  }
+
+  .test-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .test-list strong {
+    color: var(--text);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    max-width: 420px;
+    margin-top: 1.25rem;
+  }
+
+  form input[type="email"] {
+    padding: 0.85rem 1rem;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text);
+  }
+
+  form input[type="email"]:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  form button {
+    padding: 0.85rem 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: none;
+    background: var(--accent);
+    color: #06110b;
+    cursor: pointer;
+  }
+
+  form button:hover {
+    opacity: 0.9;
+  }
+
+  .form-note {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+  }
+
+  #form-success {
+    display: none;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  footer {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    padding-top: 2rem;
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <span class="eyebrow">Household App</span>
+  <h1>Answers grounded in your documents — not the internet, not a guess.</h1>
+  <p class="lede">
+    The Household App is a RAG-powered assistant: ask it a question and it retrieves
+    the relevant passages from your own documents, answers using only that
+    material, and cites exactly which source file(s) it drew from. If the
+    answer genuinely isn't in your documents, it says so plainly instead of
+    filling the gap with a plausible-sounding guess.
+  </p>
+  <div class="badges">
+    <span class="badge">Retrieval-augmented generation</span>
+    <span class="badge">Source-cited answers</span>
+    <span class="badge">Honest "I don't know"</span>
+  </div>
+
+  <section>
+    <h2>Tested with a real chunking and retrieval comparison</h2>
+    <p>
+      This wasn't built as a one-off demo. Before wiring up the final pipeline,
+      the retrieval layer was benchmarked directly against real questions and
+      real documents:
+    </p>
+    <ul class="test-list">
+      <li><strong>Three chunking strategies compared side by side</strong> — small, medium, and large chunk sizes, measured on which one actually surfaced the right source for a given question.</li>
+      <li><strong>Two embedding approaches evaluated</strong> — a local embedding model and a hosted model — with retrieval distances measured directly, not assumed.</li>
+      <li><strong>A genuine out-of-scope question included in testing</strong> — to confirm the system says "I don't know" instead of inventing an answer when nothing relevant is retrieved, verified against the actual retrieval scores, not just eyeballed.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Want something like this built for your business?</h2>
+    <p>Leave your email and I'll reach out.</p>
+
+    <form name="interest" method="POST" data-netlify="true" id="interest-form">
+      <input type="hidden" name="form-name" value="interest" />
+      <input type="email" name="email" placeholder="you@company.com" required aria-label="Email address" />
+      <button type="submit">Notify me</button>
+    </form>
+
+    <div id="form-success" role="status">Thanks — I'll be in touch.</div>
+    <p class="form-note">No spam. Just a reply if this is a fit.</p>
+  </section>
+
+  <footer>
+    Built and tested end to end — chunking, retrieval, and generation, all inspected against real questions before shipping.
+  </footer>
+
+</main>
+
+<script>
+  (function () {
+    var form = document.getElementById("interest-form");
+    var success = document.getElementById("form-success");
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+
+      var data = new FormData(form);
+
+      fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(data).toString(),
+      })
+        .then(function () {
+          form.style.display = "none";
+          success.style.display = "block";
+        })
+        .catch(function () {
+          // Fall back to a normal form submit if the fetch itself fails
+          // (e.g. offline) so the submission still reaches Netlify.
+          form.submit();
+        });
+    });
+  })();
+</script>
+
+</body>
+</html>
